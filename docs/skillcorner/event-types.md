@@ -203,6 +203,107 @@ A **Player Possession (PP)** event is recorded whenever a player controls the ba
 
 ---
 
+## Pressure Attributes & Overall Pressure
+
+Every `player_possession` row includes pressure attributes evaluated across 4 sub-models and synthesized into a global **Overall Pressure** rating.
+
+### Global Overall Pressure
+
+`overall_pressure_start` and `overall_pressure_end` synthesize all pressure elements into a 5-point global classification scale:
+
+| ID | Rating (`overall_pressure`) | Description |
+|----|----------------------------|-------------|
+| 1 | `No pressure` | Uncontested space; no defender closing in |
+| 2 | `Low pressure` | Mild defensive presence; clear passing options |
+| 3 | `Medium pressure` | Moderate closing speed or space restriction |
+| 4 | `High pressure` | Tight defender proximity, high difficulty to distribute |
+| 5 | `Very high pressure` | Severe constraint, immediate contact or tackle threat |
+
+Pressure events are **omitted** (`null`) if tracking data cannot be matched (`is_matched_start = false`), for headers (`is_header = true`), fully extrapolated players, kickoffs, GK hand possessions, or when ball is off-camera.
+
+### Pressure Sub-Models
+
+1. **Pass Reception Difficulty** (`reception_difficulty_start`) — Technical difficulty to control the ball and time needed before distributing. Evaluated at possession start.
+2. **Time to Impact** (`time_to_impact_start` / `time_to_impact_end`) — Defensive engagement proximity: how fast the nearest defender is closing in and estimated time until contact. Evaluated at start and end of possession.
+3. **Space Constraint** (`space_constraint_start`) — Operational space around ball carrier and ability to turn away from engagement. Evaluated at possession start.
+4. **Passing Option Ease** (`passing_option_ease_start` / `passing_option_ease_end`) — Availability and technical execution difficulty of passing options. Evaluated at start and end of possession.
+
+Each sub-model uses a 5-point scale: `Very Easy` (1), `Easy` (2), `Medium` (3), `Hard` (4), `Very Hard` (5).
+
+---
+
+## Line Breaking Passes & Defensive Structure Templates
+
+SkillCorner detects line-breaking pass opportunities and completed line breaks by fitting defending team player positions to dynamic **defensive structure templates**.
+
+### Organised Defense (`organised_defense`)
+
+Line breaks and defensive structure fields are only populated when the defending team is in an **organised defense** (`organised_defense = true`). If the defense is in a counter-attack recovery or chaotic phase, `organised_defense` is `false` and line break values are `null`.
+
+### Structure Templates
+
+SkillCorner fits 17 predefined templates for 11-player teams (e.g. 4-5-1, 4-4-2, 4-3-3, 4-2-4, 5-4-1, 5-3-2, 5-2-3, 3-5-2, 3-4-3, 4-2-3-1, 4-1-4-1, 4-1-3-2, 5-1-3-1, 4-3-1-2, 4-3-2-1, 4-1-2-3, 4-4-1-1) and 15 templates for 10-player teams (red card scenarios). In case of 2 or more missing players, no defensive structure is detected.
+
+### Defensive Lines Naming Convention
+
+Defensive lines are formed by blocks of 2 or more defending players:
+
+- **`last_line`** — Line closest to the defending team's goal.
+- **`second_last_line`** — Line second closest to the defending team's goal.
+- **`first_line`** — Line furthest from the defending team's goal (present when there are at least 3 lines).
+
+A defensive line is represented as a set of connected segments between players, rather than a rigid horizontal line.
+
+### Line Break Detection & Filtering
+
+A line break occurs when the ball crosses from the left side of a defensive line segment at pass release to the right side at reception (in direction of attack).
+
+A Machine Learning model filters non-relevant line breaks using geometric features (pass distance, pass angle, distance from passer to line, distance from receiver to line).
+
+- **`first_line_break_type`** / **`second_last_line_break_type`** / **`last_line_break_type`** — `Through` (1) or `Around` (2).
+- **`high_pass`** (bool) — `true` if the ball trajectory reached a height of at least **1.8 meters** during the pass.
+
+---
+
+## Expected Possession Value (EPV) & Progression Attributes
+
+SkillCorner applies Expected Possession Value (EPV) and Progression Graph Neural Networks (GNN-LSTM) to quantify threat created or suppressed during player possessions and passes.
+
+### Possession EPV Attributes
+
+- `possession_epv_for_start` / `possession_epv_for_end` (float) — Probability of team in possession scoring within the next 30 seconds (or before ball goes out of play), evaluated at possession start/end.
+- `possession_epv_delta_for` (float) — Change in scoring probability over the possession (`possession_epv_for_end - possession_epv_for_start`).
+- `possession_epv_against_start` / `possession_epv_against_end` (float) — Probability of opponent scoring within the next 30 seconds.
+- `possession_epv_delta_against` (float) — Change in conceding probability over the possession.
+- `possession_epv_total` (float) — Net swing in scoring probability (`possession_epv_delta_for - possession_epv_delta_against`).
+
+### Pass EPV Attributes
+
+- `pass_reception_epv_for` / `pass_reception_epv_against` (float) — EPV evaluated at pass reception frame.
+- `pass_epv_total` (float) — Net swing in scoring probability attributable specifically to the pass segment.
+- `pass_epv_delta_for` (float) — Change in scoring probability attributable specifically to the pass segment.
+
+### Progression Model Attributes
+
+- `force_backward` (bool) — `true` if defender engagement forced ball carrier into a regressive/backward pass (+30% regression probability).
+- `xloss_player_possession_start` / `end` / `max` (float) — Probability that ball carrier will lose possession (excluding shots).
+- `xshot_player_possession_start` / `end` / `max` (float) — Probability that possession will result in a shot attempt.
+
+---
+
+## Forward Momentum
+
+**Forward Momentum (`forward_momentum = true`)** captures player possessions centered around a progressive first touch.
+
+### Criteria
+
+1. Player receives a pass coming from the back or side.
+2. An opponent defender is within **6.0 meters** at the moment of the first touch.
+3. Player is located in the **central channel** or **half-space channel**.
+4. Player successfully turns forward and moves forward immediately from their first touch.
+
+---
+
 ## Off-Ball Run (event_type_id: 1)
 
 An **Off-Ball Run (OBR)** is an off-ball movement made by an attacking player while their team has control of the ball.
