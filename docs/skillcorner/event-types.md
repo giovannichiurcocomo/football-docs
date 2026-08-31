@@ -1,5 +1,5 @@
 ---
-source_url: https://26560301.fs1.hubspotusercontent-eu1.net/hubfs/26560301/Guides/Dynamic%20Events/20260703-%20Dynamic%20Events%20CSV%20Specifications.pdf
+source_url: https://skillcorner.crunch.help/en/glossaries/dynamic-events-csv-specifications
 source_type: curated
 upstream_version: SkillCorner Dynamic Events CSV Specifications 2026/07/03
 crawled_at: 2026-08-31
