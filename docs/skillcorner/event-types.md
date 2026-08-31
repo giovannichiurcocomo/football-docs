@@ -26,27 +26,38 @@ SkillCorner defines 4 primary dynamic event types:
 
 ---
 
-## Dynamic Event Subtypes
+## Off-Ball Run Subtypes
 
-Subtypes refine specific off-ball runs (event type 1) and on-ball defensive engagements (event type 9). Player possessions (event type 8) and passing options (event type 7) carry no subtype (`event_subtype = None`).
+Subtypes for `off_ball_run` (event type ID 1) classify the specific pattern of off-ball movement executed by an attacking player while their team has the ball:
 
-| ID | Subtype (`event_subtype`) | Applicable Events | Description |
-|----|--------------------------|-------------------|-------------|
-| 1 | `behind` | `off_ball_run`, `on_ball_engagement` | Run targeted behind the last defensive line |
-| 2 | `coming_short` | `off_ball_run`, `on_ball_engagement` | Run toward the ball carrier to shorten pass distance |
-| 3 | `cross_receiver` | `off_ball_run`, `on_ball_engagement` | Run into the box to receive a cross |
-| 4 | `dropping_off` | `off_ball_run`, `on_ball_engagement` | Run dropping deeper into midfield space |
-| 5 | `overlap` | `off_ball_run`, `on_ball_engagement` | Run passing outside the ball carrier on the flank |
-| 6 | `pulling_half_space` | `off_ball_run`, `on_ball_engagement` | Movement outward into the half-space channel |
-| 7 | `pulling_wide` | `off_ball_run`, `on_ball_engagement` | Movement outward into the wide channel |
-| 8 | `run_ahead_of_the_ball` | `off_ball_run`, `on_ball_engagement` | Forward run progressing past the ball carrier |
-| 9 | `support` | `off_ball_run`, `on_ball_engagement` | Supporting movement to provide a clean passing outlet |
-| 10 | `underlap` | `off_ball_run`, `on_ball_engagement` | Run passing inside the ball carrier toward the central channel |
-| 11 | `pressing` | `on_ball_engagement` | Active defensive pressure part of a collective pressing chain |
-| 12 | `pressure` | `on_ball_engagement` | Direct individual pressure applied outside a pressing chain |
-| 13 | `counter_press` | `on_ball_engagement` | Immediate defensive pressure applied within 3–5s of turnover |
-| 14 | `recovery_press` | `on_ball_engagement` | Defender running backwards to apply pressure to the ball carrier |
-| 15 | `other` | `on_ball_engagement` | Non-pressing engagement (jockeying, standing ground, contested duel) |
+| ID | Subtype (`event_subtype`) | Description |
+|----|--------------------------|-------------|
+| 1 | `behind` | Run targeted behind the last defensive line |
+| 2 | `coming_short` | Run toward the ball carrier to shorten pass distance |
+| 3 | `cross_receiver` | Run into the box to receive a cross |
+| 4 | `dropping_off` | Run dropping deeper into midfield space |
+| 5 | `overlap` | Run passing outside the ball carrier on the flank |
+| 6 | `pulling_half_space` | Movement outward into the half-space channel |
+| 7 | `pulling_wide` | Movement outward into the wide channel |
+| 8 | `run_ahead_of_the_ball` | Forward run progressing past the ball carrier |
+| 9 | `support` | Supporting movement to provide a clean passing outlet |
+| 10 | `underlap` | Run passing inside the ball carrier toward the central channel |
+
+---
+
+## On-Ball Engagement Subtypes
+
+Subtypes for `on_ball_engagement` (event type ID 9) classify the nature of defensive pressure or interaction applied by an out-of-possession defender:
+
+| ID | Subtype (`event_subtype`) | Description |
+|----|--------------------------|-------------|
+| 11 | `pressing` | Active defensive pressure part of a collective pressing chain |
+| 12 | `pressure` | Direct individual pressure applied outside a pressing chain |
+| 13 | `counter_press` | Immediate defensive pressure applied within 3–5s of turnover |
+| 14 | `recovery_press` | Defender running backwards to apply pressure to the ball carrier |
+| 15 | `other` | Non-pressing engagement (jockeying, standing ground, contested duel) |
+
+> Note: Player possessions (event type 8) and passing options (event type 7) carry no subtype (`event_subtype = None`).
 
 ---
 
