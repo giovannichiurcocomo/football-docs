@@ -50,6 +50,22 @@ SkillCorner's Game Intelligence (V2) models tactical, positional behaviour from 
 
 Each is available as a per-match **dynamic-events** stream (CSV, row-level) and as **aggregated GI metrics** (JSON, with `group_by`/`average_per`). The V1 equivalents (`/in_possession/...`, `/beta/out_of_possession/`) are deprecated.
 
+## Phases of Play
+
+SkillCorner segments match play into concurrent in-possession and out-of-possession phases based on ball tracking, player tracking, and pressure states:
+
+| In Possession Phase | Out of Possession Phase | Description |
+|---------------------|--------------------------|-------------|
+| **Build up** | **High Block** | Ball in team's own third; ball carrier under pressure or opposing unit positioned high. |
+| **Create** | **Medium Block** | Default phase near middle third; also occurs in own third if unpressured or attacking third if defender line is high. |
+| **Finish** | **Low Block** | Ball in final or middle third with defending line close to penalty box (established possession >= 1s). |
+| **Quick Break** | **Defending Quick Break** | Regaining possession in opponent's half followed by rapid progression up the pitch. |
+| **Transition** | **Defending Transition** | Regaining possession in own half followed by rapid progression up the pitch. |
+| **Direct** | **Defending Direct** | Long ball pass (>= 32m along x-axis, non-switch) from own half targeting a player near reception. |
+| **Set Play** | **Defending Set Play** | Corners, free-kicks, and long throw-ins into the penalty box (lasts until clear possession, clearance, out of play, or 20s). |
+| **Chaotic** | **Chaotic** | Short contested possession (< 3 passes without header, or < 5s possession). Clearances under pressure are always chaotic. |
+| **Disruption** | **Disruption** | Temporary short interruption (e.g., defender blocks shot without full regain, attacking team immediately resumes Finish phase). |
+
 ## Data quality gates
 
 - **`physical_check_passed`** — per-row boolean; SkillCorner's automated physical-data QC. Filter `physical_check_passed=true` for analysis-grade physical data.
