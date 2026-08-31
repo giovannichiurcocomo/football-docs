@@ -7,28 +7,26 @@ crawled_at: 2026-08-31
 
 # Extracting Common Event Data from SkillCorner Dynamic Events
 
-SkillCorner Dynamic Events record continuous, tracking-derived match actions in row-level CSV format. While traditional event data providers (such as StatsBomb or Opta) record discrete, point-in-time manually tagged events, SkillCorner's tracking stream captures full-pitch context for both on-ball actions and off-ball movement.
+SkillCorner Dynamic Events record continuous, tracking-derived match actions in row-level CSV format. While traditional event data providers record discrete, point-in-time manually tagged events, SkillCorner's tracking stream captures full-pitch context for both on-ball actions and off-ball movement.
 
 This guide explains how analysts and AI coding agents can extract standard match event data types (passes, carries, shots, pressures, regains, clearances) from SkillCorner Dynamic Events.
 
 ---
 
-## Cross-Provider Event Mapping Summary
+## Event Data Extraction Summary
 
-The table below summarizes how standard event types from StatsBomb and Opta map to queries over SkillCorner Dynamic Events:
+The table below summarizes how standard event types map to queries over SkillCorner Dynamic Events:
 
-| Standard Event Type | StatsBomb ID | Opta Type | SkillCorner Dynamic Event Query |
-|--------------------|--------------|-----------|---------------------------------|
-| **Pass** | 30 (`Pass`) | 1 (`Pass`) | `player_possession` where `end_type = 'pass'` (or `pass_outcome` is not null) |
-| **Pass Reception** | 42 (`Ball Receipt*`) | — | `player_possession` where `start_type = 'pass_reception'` |
-| **Carry** | 43 (`Carry`) | — | `player_possession` where `carry = true` (distance >= 2m) |
-| **Shot** | 16 (`Shot`) | 13/14/15/16 | `player_possession` where `end_type = 'shot'` |
-| **Pressure** | 17 (`Pressure`) | Qualifier 326 | `on_ball_engagement` where `event_subtype` in `['pressure', 'pressing', 'counter_press', 'recovery_press']` |
-| **Interception** | 10 (`Interception`) | 8 (`Interception`) | `player_possession` where `start_type` in `['pass_interception', 'throw_in_interception', 'corner_interception', 'free_kick_interception', 'goal_kick_interception']` |
-| **Ball Recovery** | 2 (`Ball Recovery`) | 49 (`Recovery`) | `player_possession` where `start_type = 'recovery'` |
-| **Clearance** | 9 (`Clearance`) | 12 (`Clearance`) | `player_possession` where `end_type = 'clearance'` |
-| **Off-Ball Run** | — | — | `off_ball_run` events (type ID 1) |
-| **Passing Option** | — | — | `passing_option` events (type ID 7) |
+| Standard Event Type | SkillCorner Dynamic Event Query |
+|--------------------|---------------------------------|
+| **Pass** | `player_possession` where `end_type = 'pass'` (or `pass_outcome` is not null) |
+| **Pass Reception** | `player_possession` where `start_type = 'pass_reception'` |
+| **Carry** | `player_possession` where `carry = true` (distance >= 2m) |
+| **Shot** | `player_possession` where `end_type = 'shot'` |
+| **Pressure** | `on_ball_engagement` where `event_subtype` in `['pressure', 'pressing', 'counter_press', 'recovery_press']` |
+| **Interception** | `player_possession` where `start_type` in `['pass_interception', 'throw_in_interception', 'corner_interception', 'free_kick_interception', 'goal_kick_interception']` |
+| **Ball Recovery** | `player_possession` where `start_type = 'recovery'` |
+| **Clearance** | `player_possession` where `end_type = 'clearance'` |
 
 ---
 
@@ -82,9 +80,7 @@ Filter `event_type = 'player_possession'` where `carry = true`:
 Filter `event_type = 'player_possession'` where `end_type = 'shot'`:
 
 - **Shot Location**: `x_end`, `y_end` of the player possession event.
-- **Lead to Shot**: `lead_to_shot = true` (present on any prior event occurring within 10 seconds of a shot).
 - **Lead to Goal**: `lead_to_goal = true` (present on any prior event occurring within 10 seconds of a goal).
-- **Pre-Shot Probability**: `xshot_player_possession_start`, `xshot_player_possession_end`, `xshot_player_possession_max` (GNN model probability of possession ending in a shot).
 
 ---
 
@@ -132,21 +128,3 @@ Filter `event_type = 'player_possession'` where `start_type = 'recovery'` (regai
 ### Clearances
 
 Filter `event_type = 'player_possession'` where `end_type = 'clearance'` (defensive action to clear the ball under pressure).
-
----
-
-## Extracting Off-Ball Movement & Passing Options
-
-SkillCorner uniquely provides dedicated event streams for off-ball runs and passing options that do not exist in standard event feeds.
-
-### Off-Ball Runs
-
-Filter `event_type = 'off_ball_run'` (type ID 1):
-- Subtypes: `behind`, `coming_short`, `cross_receiver`, `dropping_off`, `overlap`, `pulling_half_space`, `pulling_wide`, `run_ahead_of_the_ball`, `support`, `underlap`.
-- Key metrics: `n_opponents_overtaken`, `break_defensive_line`, `push_defensive_line`, `give_and_go`.
-
-### Passing Options
-
-Filter `event_type = 'passing_option'` (type ID 7):
-- Target metrics: `passing_option_score` (likelihood of receiving pass), `xthreat` (expected threat created), `xpass_completion` (pass completion probability).
-- Potential Line Breaks: `first_line_break`, `second_last_line_break`, `last_line_break` (`true` if completing a pass to this option would break the line).
